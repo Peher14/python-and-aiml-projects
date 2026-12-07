@@ -31,6 +31,63 @@ def enter():
     except Exception:
         l1.config(text="Error")
         x=""
+
+def evall():
+    global x
+    operands=[]
+    operators=[]
+    i=0
+    while(i<len(x)):
+        if(x[i].isdigit()):
+            d=x[i]
+            while(i+1<len(x) and x[i+1].isdigit()):
+                i=i+1
+                d+=x[i]
+            
+            operands.append(d)
+        elif(x[i]=='+' or x[i]=='-'or x[i]=='*'or x[i]=='/'):
+            if(len(operators)==0):
+                operators.append(x[i])
+            else:
+                while(len(operators)>0 and precedence(operators[-1])>=precedence(x[i])):
+                    ch=operators.pop()
+                    x1=float(operands.pop())
+                    x2=float(operands.pop())
+                    if(ch=='+'):
+                        result=x2+x1
+                    elif(ch=='-'):
+                        result=x2-x1
+                    elif(ch=='*'):
+                        result=x2*x1
+                    else:
+                        result=x2/x1
+                    operands.append(str(result))
+                operators.append(x[i])
+        i=i+1
+    while(len(operators)>0):
+        ch=operators.pop()
+        x1=float(operands.pop())
+        x2=float(operands.pop())
+        if(ch=='+'):
+            result=x2+x1
+        elif(ch=='-'):
+            result=x2-x1
+        elif(ch=='*'):
+            result=x2*x1
+        else:
+            if(x1==0):
+                l1.config(text="Cannot divide by zero")
+                x=""
+            else:
+                result=x2/x1
+            
+        operands.append(str(result))
+    l1.config(text=operands[-1])
+def precedence(a):
+    if(a=='+' or a=='-'):
+        return 1
+    else:
+        return 2
     
     
 b1 = Button(root, text="1", font=btn_font,command=lambda:press("1"))
@@ -51,7 +108,7 @@ bm = Button(root, text="-", font=btn_font,command=lambda:press("-"))
 bX = Button(root, text="X", font=btn_font,command=lambda:press("*"))
 b0 = Button(root, text="0", font=btn_font,command=lambda:press("0"))
 bd = Button(root, text="/", font=btn_font,command=lambda:press("/"))
-bE = Button(root, text="ENTER", font=btn_font,command=enter)
+bE = Button(root, text="ENTER", font=btn_font,command=evall)
 
 # Place buttons in rows 1 to 4 and stretch to cell edges (sticky="nsew")
 b1.grid(row=1, column=0, sticky="nsew")
